@@ -26,6 +26,23 @@
     });
   }
 
+  // On touch devices in landscape, switch viewport meta to desktop 1280px so
+  // mobile browsers render the full PC layout (splitting lines + all HUD parts).
+  const viewportMeta = document.querySelector('meta[name="viewport"]');
+  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  function syncMobileLandscapeViewport() {
+    if (!viewportMeta || !isTouchDevice) return;
+    const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+    const target = isLandscape ? 'width=1280' : 'width=device-width, initial-scale=1.0';
+    if (viewportMeta.getAttribute('content') !== target) {
+      viewportMeta.setAttribute('content', target);
+      if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
+    }
+  }
+  window.addEventListener('orientationchange', () => setTimeout(syncMobileLandscapeViewport, 80));
+  window.addEventListener('resize', syncMobileLandscapeViewport);
+  syncMobileLandscapeViewport();
+
   // =========================================================================
   // 2. KINETIC TEXT SCRAMBLE & LIVE CLOCK (from portfolio/index2.html)
   // =========================================================================
