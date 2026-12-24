@@ -21,15 +21,63 @@
 
   const dismissRotateBtn = document.getElementById('dismissRotateBtn');
   const phoneNoticeBanner = document.getElementById('phoneNoticeBanner');
+  const phoneNoticeText = document.getElementById('phoneNoticeText');
+  const phoneFullscreenBtn = document.getElementById('phoneFullscreenBtn');
   const phoneNoticeDismiss = document.getElementById('phoneNoticeDismiss');
+  const fullscreenBtn = document.getElementById('fullscreenToggle');
+  const docEl = document.documentElement;
+  const fullscreenSupported = Boolean(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
   const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
   const isPhoneScreen = isTouchDevice && Math.min(window.screen.width || 999, window.screen.height || 999) < 600;
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenUI() {
+    const active = isFullscreenActive();
+    if (fullscreenBtn) {
+      if (!fullscreenSupported) {
+        fullscreenBtn.style.display = 'none';
+      } else {
+        fullscreenBtn.textContent = active ? 'EXIT FULL' : 'FULLSCREEN';
+        fullscreenBtn.classList.toggle('active', active);
+      }
+    }
+    if (phoneFullscreenBtn && !fullscreenSupported) {
+      phoneFullscreenBtn.style.display = 'none';
+      if (phoneNoticeText) {
+        phoneNoticeText.innerHTML = 'Best viewed on a <strong>laptop or tablet</strong> for full flowcharts &amp; spacing.';
+      }
+    }
+    updatePhoneNotice();
+  }
+
+  function toggleFullscreen() {
+    if (!fullscreenSupported) return;
+    if (isFullscreenActive()) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    if (docEl.requestFullscreen) {
+      try {
+        Promise.resolve(docEl.requestFullscreen({ navigationUI: 'hide' })).catch(() => {
+          docEl.requestFullscreen().catch(() => {});
+        });
+      } catch (_) {
+        docEl.requestFullscreen().catch(() => {});
+      }
+    } else if (docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    }
+  }
 
   function updatePhoneNotice() {
     if (!phoneNoticeBanner || !isPhoneScreen) return;
     let dismissed = false;
     try { dismissed = sessionStorage.getItem('phoneNoticeDismissed') === '1'; } catch (_) {}
-    if (dismissed) {
+    if (dismissed || isFullscreenActive()) {
       phoneNoticeBanner.classList.remove('open');
       phoneNoticeBanner.setAttribute('aria-hidden', 'true');
       return;
@@ -54,6 +102,21 @@
       updatePhoneNotice();
     });
   }
+  if (phoneFullscreenBtn) {
+    phoneFullscreenBtn.addEventListener('click', toggleFullscreen);
+  }
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    syncFullscreenUI();
+    if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    syncFullscreenUI();
+    if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
+  });
+  syncFullscreenUI();
   if (isPhoneScreen) {
     setTimeout(updatePhoneNotice, 1300);
   }
@@ -1539,7 +1602,7 @@
   }
 
   // =========================================================================
-  // 7. LIGHTS ON/OFF & FLUID FX SETTINGS PANEL (from index2.html)
+  // 7. LIGHTS ON/OFF TOGGLE
   // =========================================================================
   const lightsBtn = document.getElementById('lightsToggle');
   let lightsOn = false;
@@ -1550,64 +1613,6 @@
     drawBarcode();
     if (state.category) renderScheme();
     if (guideBackdrop && guideBackdrop.classList.contains('open')) renderSymbolGuideBody();
-  });
-
-  const fluidPanel = document.getElementById('fluidSettingsPanel');
-  const fluidPanelBtn = document.getElementById('fluidPanelToggle');
-  const fluidPanelClose = document.getElementById('fluidPanelClose');
-
-  const fluidControls = [
-    ['rngFluidDistortion', 'valFluidDistortion', 'fluidDistortion', 3],
-    ['rngFluidChroma', 'valFluidChroma', 'fluidChroma', 3],
-    ['rngFluidRadius', 'valFluidRadius', 'fluidRadius', 3],
-    ['rngFluidDecay', 'valFluidDecay', 'fluidDecay', 3],
-    ['rngFluidAdvection', 'valFluidAdvection', 'fluidAdvection', 2],
-    ['rngFluidSpecular', 'valFluidSpecular', 'fluidSpecular', 2],
-    ['rngOceanWave', 'valOceanWave', 'oceanWave', 2]
-  ];
-
-  function syncFluidPanelUI() {
-    fluidControls.forEach(([rngId, valId, key, dec]) => {
-      document.getElementById(rngId).value = String(FLUID_CFG[key]);
-      document.getElementById(valId).textContent = FLUID_CFG[key].toFixed(dec);
-    });
-  }
-
-  fluidControls.forEach(([rngId, valId, key, dec]) => {
-    document.getElementById(rngId).addEventListener('input', (e) => {
-      FLUID_CFG[key] = parseFloat(e.target.value);
-      document.getElementById(valId).textContent = FLUID_CFG[key].toFixed(dec);
-    });
-  });
-
-  const FLUID_PRESETS = {
-    subtle: { fluidDistortion: 0.010, fluidChroma: 0.002, fluidRadius: 0.040, fluidDecay: 0.825, fluidAdvection: 0.20, fluidSpecular: 0.00, oceanWave: 0.35 },
-    heavy:  { fluidDistortion: 0.032, fluidChroma: 0.012, fluidRadius: 0.075, fluidDecay: 0.915, fluidAdvection: 0.55, fluidSpecular: 0.35, oceanWave: 0.75 },
-    oil:    { fluidDistortion: 0.045, fluidChroma: 0.008, fluidRadius: 0.090, fluidDecay: 0.945, fluidAdvection: 0.82, fluidSpecular: 0.65, oceanWave: 1.00 },
-    reset:  { fluidDistortion: 0.017, fluidChroma: 0.005, fluidRadius: 0.030, fluidDecay: 0.790, fluidAdvection: 0.22, fluidSpecular: 0.04, oceanWave: 1.00 }
-  };
-
-  document.getElementById('presetSubtleGlass').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.subtle); syncFluidPanelUI(); });
-  document.getElementById('presetHeavyPrism').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.heavy); syncFluidPanelUI(); });
-  document.getElementById('presetLiquidOil').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.oil); syncFluidPanelUI(); });
-  document.getElementById('presetResetFluid').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.reset); syncFluidPanelUI(); });
-
-  function setFluidPanelOpen(isOpen) {
-    fluidPanel.classList.toggle('open', isOpen);
-    fluidPanelBtn.classList.toggle('active', isOpen);
-    fluidPanelBtn.setAttribute('aria-expanded', String(isOpen));
-  }
-
-  fluidPanelBtn.setAttribute('aria-expanded', 'false');
-  fluidPanelBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setFluidPanelOpen(!fluidPanel.classList.contains('open'));
-  });
-  fluidPanelClose.addEventListener('click', () => setFluidPanelOpen(false));
-  document.addEventListener('click', (e) => {
-    if (!fluidPanel.classList.contains('open')) return;
-    if (fluidPanel.contains(e.target) || fluidPanelBtn.contains(e.target)) return;
-    setFluidPanelOpen(false);
   });
 
   // =========================================================================
@@ -1673,7 +1678,6 @@
       if (aboutBackdrop && aboutBackdrop.classList.contains('open')) closeAboutSheet();
       else if (guideBackdrop && guideBackdrop.classList.contains('open')) closeSymbolGuide();
       else if (sheetBackdrop.classList.contains('open')) closeSheet();
-      else if (fluidPanel.classList.contains('open')) setFluidPanelOpen(false);
     }
   });
 

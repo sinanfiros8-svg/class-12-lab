@@ -118,7 +118,7 @@
     <div class="hud-col controls-col">
       <button class="hud-btn" id="symbolGuideBtn" data-hud-tag="VISUAL KEY" type="button">SYMBOL GUIDE</button>
       <button class="hud-btn" id="lightsToggle" type="button">LIGHTS ON</button>
-      <button class="hud-btn" id="fluidPanelToggle" type="button">FLUID FX</button>
+      <button class="hud-btn" id="fullscreenToggle" type="button">FULLSCREEN</button>
     </div>
 
     <div class="hud-col right">
@@ -221,50 +221,6 @@
     </section>
   </main>
 
-  <!-- FLUID & PRISM SHADER SETTINGS PANEL -->
-  <aside class="fluid-panel" id="fluidSettingsPanel" aria-label="Fluid & Prism Shader Settings">
-    <div class="fluid-panel-head">
-      <span>FLUID &amp; PRISM SHADER</span>
-      <button class="fluid-panel-close" id="fluidPanelClose" aria-label="Close Fluid Settings" type="button">&times;</button>
-    </div>
-
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Fluid Distortion</span><span class="fluid-ctrl-val" id="valFluidDistortion">0.017</span></div>
-      <input class="fluid-slider" id="rngFluidDistortion" type="range" min="0" max="0.06" step="0.001" value="0.017" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Chromatic Aberration</span><span class="fluid-ctrl-val" id="valFluidChroma">0.005</span></div>
-      <input class="fluid-slider" id="rngFluidChroma" type="range" min="0" max="0.02" step="0.001" value="0.005" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Cursor Radius</span><span class="fluid-ctrl-val" id="valFluidRadius">0.030</span></div>
-      <input class="fluid-slider" id="rngFluidRadius" type="range" min="0.01" max="0.15" step="0.005" value="0.030" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Fluid Persistence</span><span class="fluid-ctrl-val" id="valFluidDecay">0.790</span></div>
-      <input class="fluid-slider" id="rngFluidDecay" type="range" min="0.60" max="0.98" step="0.005" value="0.790" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Liquid Swirl</span><span class="fluid-ctrl-val" id="valFluidAdvection">0.22</span></div>
-      <input class="fluid-slider" id="rngFluidAdvection" type="range" min="0" max="1" step="0.01" value="0.22" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Specular Sheen</span><span class="fluid-ctrl-val" id="valFluidSpecular">0.04</span></div>
-      <input class="fluid-slider" id="rngFluidSpecular" type="range" min="0" max="1" step="0.02" value="0.04" />
-    </div>
-    <div class="fluid-ctrl-row">
-      <div class="fluid-ctrl-meta"><span>Ambient Ocean Wave</span><span class="fluid-ctrl-val" id="valOceanWave">1.00</span></div>
-      <input class="fluid-slider" id="rngOceanWave" type="range" min="0" max="1" step="0.05" value="1.00" />
-    </div>
-
-    <div class="fluid-presets-row">
-      <button class="fluid-preset-btn" id="presetSubtleGlass" type="button">Subtle</button>
-      <button class="fluid-preset-btn" id="presetHeavyPrism" type="button">Prism</button>
-      <button class="fluid-preset-btn" id="presetLiquidOil" type="button">Oil</button>
-    </div>
-    <button class="fluid-reset-btn" id="presetResetFluid" type="button">Reset Fluid</button>
-  </aside>
-
   <!-- CONFIRMATORY OVERLAY SHEET -->
   <div class="overlay-sheet" id="confSheetBackdrop" aria-hidden="true">
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -330,13 +286,14 @@
     </div>
   </div>
 
-  <!-- Phone Device Recommendation Toast (visible only on phones) -->
+  <!-- Phone Device Recommendation & Fullscreen Prompt (visible only on phones) -->
   <div id="phoneNoticeBanner" class="phone-notice" role="status" aria-live="polite" aria-hidden="true">
     <svg class="phone-notice-icon" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
       <rect x="2" y="3.5" width="14" height="9.5" rx="1.6" stroke="currentColor" stroke-width="1.35" />
       <path d="M1 14.5H17" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
     </svg>
-    <span class="phone-notice-text">Best viewed on a <strong>laptop or tablet</strong> for full flowcharts &amp; spacing.</span>
+    <span class="phone-notice-text" id="phoneNoticeText">Best on <strong>laptop or tablet</strong> · Hide browser bar:</span>
+    <button id="phoneFullscreenBtn" class="phone-notice-action" type="button">FULLSCREEN</button>
     <button id="phoneNoticeDismiss" class="phone-notice-close" type="button" aria-label="Dismiss tip">&times;</button>
   </div>
 
