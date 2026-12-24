@@ -2213,6 +2213,147 @@ body.lights-on .ppt-dot {
   .home-stage { padding-bottom: 18px; }
 }
 
+/* Mobile / narrow landscape & Android Chrome Fullscreen layout (760px-1120px) */
+@media (max-width: 1120px) and (orientation: landscape) {
+  .top-bar {
+    padding: 12px 16px 10px;
+    grid-template-columns: minmax(140px, 1fr) minmax(290px, 1fr) auto auto;
+    gap: 10px;
+  }
+  .top-bar .hud-col.mid-left-col {
+    display: none;
+  }
+  .top-bar .hud-col.controls-col {
+    width: auto;
+    margin-right: 4px;
+  }
+  .cat-glass-hit {
+    top: 9px;
+    gap: 5px;
+  }
+  .cat-glass-btn {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  .sub-glass .cat-glass-btn {
+    padding: 4px 10px;
+    font-size: 9.5px;
+  }
+  .scheme-stage {
+    padding: 96px 18px 42px;
+  }
+  .scheme-head {
+    padding: 14px 16px;
+  }
+  .step-row {
+    grid-template-columns: minmax(165px, 0.85fr) 38px minmax(0, 2.15fr);
+    padding: 16px 0;
+  }
+  .branch-lane {
+    grid-template-columns: minmax(145px, 1fr) 26px minmax(165px, 1.15fr);
+    padding: 8px 11px;
+  }
+  .skip-row {
+    grid-template-columns: minmax(175px, 0.82fr) minmax(0, 2.18fr);
+    gap: 14px;
+  }
+  .ladder-grid {
+    gap: 8px;
+  }
+  .ladder-card {
+    padding: 11px 10px;
+  }
+}
+
+/* Short-height landscape (phone fullscreen ~360-460px height): keep Home & Modals collision-free */
+@media (max-height: 520px) and (orientation: landscape) {
+  .home-stage {
+    padding: 62px 16px 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .center-reticle {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(470px, 84vw);
+    min-height: 0;
+    padding: 12px 20px;
+    margin: auto 0;
+  }
+  .role-tag {
+    display: none;
+  }
+  .reticle-inner {
+    gap: 5px;
+  }
+  .reticle-kicker {
+    font-size: 9.5px;
+  }
+  .reticle-title {
+    font-size: clamp(1.55rem, 3.6vw, 2.25rem);
+  }
+  .reticle-sub {
+    font-size: 11.5px;
+    line-height: 1.35;
+    max-width: 380px;
+  }
+  .home-glass-dock {
+    margin-top: 6px;
+  }
+  .home-cat-btn {
+    padding: 5px 11px;
+    font-size: 10px;
+  }
+  .bottom-bar {
+    gap: 12px;
+  }
+  .bottom-left-col {
+    gap: 4px;
+  }
+  .project-index {
+    width: 230px;
+    gap: 2px;
+    padding-left: 0;
+  }
+  .index-row {
+    height: 15px;
+    font-size: 9.5px;
+  }
+  .home-barcode {
+    display: none;
+  }
+  .about-creator-btn {
+    padding: 6px 13px;
+    font-size: 10px;
+  }
+  .bottom-right-meta {
+    width: 270px;
+    gap: 5px;
+  }
+  .project-desc {
+    font-size: 11.5px;
+    line-height: 1.32;
+    min-height: 0;
+  }
+  .meta-footer-row {
+    padding-top: 5px;
+  }
+  .overlay-sheet {
+    padding: 12px 16px;
+  }
+  .sheet-card {
+    max-height: 92vh;
+    padding: 14px 18px;
+    gap: 12px;
+  }
+  .tea-qr-img {
+    width: 140px;
+    height: 140px;
+  }
+}
+
 /* Phone "Best on Laptop or Tablet" Toast */
 .phone-notice {
   position: fixed;
