@@ -60,9 +60,9 @@
           <path d="M51 35L53 40L57 37" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>
-      <span class="rotate-kicker">WIDESCREEN RECOMMENDED</span>
+      <span class="rotate-kicker">BEST ON LAPTOP OR TABLET</span>
       <h2 class="rotate-title">Flip your phone to landscape</h2>
-      <p class="rotate-sub">This visual scheme is designed for a wider aspect ratio. Rotate your device horizontally for the best experience.</p>
+      <p class="rotate-sub">This visual scheme is best experienced on a laptop or tablet. Using a phone? Rotate horizontally for the full desktop layout.</p>
       <button id="dismissRotateBtn" class="rotate-dismiss" type="button">Continue in portrait anyway</button>
     </div>
   </div>
@@ -100,7 +100,12 @@
     <div class="hud-col">
       <span class="hud-strong">SALT ANALYSIS</span>
       <span class="hud-muted">CLASS XII // PRACTICAL SCHEME</span>
-      <button class="hud-btn nav-bright back-home-link" id="backHomeBtn" type="button">← 00. OVERVIEW</button>
+      <button class="hud-btn back-home-pill back-home-link" id="backHomeBtn" data-hud-tag="BACK HOME" type="button">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M9.5 6H2.5M2.5 6L5.75 2.75M2.5 6L5.75 9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>BACK TO HOME</span>
+      </button>
     </div>
 
     <div class="hud-col mid-left-col">
@@ -138,7 +143,7 @@
         <div class="reticle-inner">
           <div class="reticle-kicker" id="reticleKicker">{ SCHEME OF SALT ANALYSIS // REV.XII }</div>
           <h1 class="reticle-title">SALT ANALYSIS</h1>
-          <p class="reticle-sub">Know what reagent comes next, what colour or smell to look for, and how each ion confirms.</p>
+          <p class="reticle-sub">Built to help students learn the salt analysis scheme easily and visually before practical exams.</p>
 
           <!-- Liquid Glass Menu directly under SALT ANALYSIS (replacing the boxed buttons) -->
           <div class="home-glass-dock" id="homeGlassDock">
@@ -180,6 +185,17 @@
             </button>
           </nav>
           <canvas id="homeBarcode" class="home-barcode" width="240" height="22" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="bottom-center-col">
+          <button class="liquid-glass about-creator-btn" id="aboutCreatorBtn" data-hud-tag="ABOUT &amp; TEA" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 6.5H10.5V10C10.5 11.9 9 13.5 7 13.5H6.5C4.5 13.5 3 11.9 3 10V6.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M10.5 7.5H11.8C12.7 7.5 13.4 8.2 13.4 9.1C13.4 10 12.7 10.7 11.8 10.7H10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M5.2 4.2C5.2 3.3 5.9 2.9 5.9 2M8 4.2C8 3.3 8.7 2.9 8.7 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+            </svg>
+            <span>ABOUT CREATOR</span>
+          </button>
         </div>
 
         <div class="bottom-right-meta">
@@ -274,6 +290,54 @@
       <h2 class="sheet-title" id="guideTitle">HOW TO READ THE SCHEME</h2>
       <div id="symbolGuideBody" class="guide-body"></div>
     </div>
+  </div>
+
+  <!-- ABOUT CREATOR & BUY ME A TEA SHEET -->
+  <div class="overlay-sheet" id="aboutCreatorBackdrop" aria-hidden="true">
+    <div class="sheet-card about-sheet-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="sheet-head">
+        <span class="hud-muted" id="aboutKicker">ABOUT CREATOR // ZERO ADS</span>
+        <button class="sheet-close" id="closeAboutBtn" type="button">CLOSE [ESC]</button>
+      </div>
+
+      <div class="about-creator-grid">
+        <div class="about-info-col">
+          <div class="about-identity-block">
+            <span class="about-role-pill">12TH STANDARD STUDENT</span>
+            <h2 class="sheet-title" id="aboutTitle">SINAN.K</h2>
+            <p class="about-bio">Built this clean, visual salt analysis guide so students can revise schemes, colours, and confirmatory tests quickly before practical exams.</p>
+          </div>
+
+          <div class="about-noads-box">
+            <div class="about-noads-head">
+              <span class="about-noads-tag">NO ADS · FREE FOREVER</span>
+            </div>
+            <p class="about-noads-copy">There are no ads, pop-ups, or paywalls here—just a fast study tool. If you liked the app and it helped you prepare, you can buy me a tea.</p>
+          </div>
+        </div>
+
+        <div class="about-tea-card">
+          <span class="about-tea-kicker">BUY ME A TEA // SCAN UPI QR</span>
+          <div class="tea-qr-frame">
+            <img class="tea-qr-img" src="./tea-qr.png" alt="UPI QR code to buy Sinan.K a tea" width="200" height="200" />
+          </div>
+          <div class="tea-upi-row">
+            <span class="tea-upi-id" id="upiIdText">8590536236@fam</span>
+            <button class="hud-btn badge-inv tea-copy-btn" id="copyUpiBtn" type="button">COPY UPI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Device Recommendation Toast (visible only on phones) -->
+  <div id="phoneNoticeBanner" class="phone-notice" role="status" aria-live="polite" aria-hidden="true">
+    <svg class="phone-notice-icon" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <rect x="2" y="3.5" width="14" height="9.5" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+      <path d="M1 14.5H17" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+    </svg>
+    <span class="phone-notice-text">Best viewed on a <strong>laptop or tablet</strong> for full flowcharts &amp; spacing.</span>
+    <button id="phoneNoticeDismiss" class="phone-notice-close" type="button" aria-label="Dismiss tip">&times;</button>
   </div>
 
   <script src="./data.js"></script>

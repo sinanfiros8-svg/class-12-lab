@@ -20,16 +20,47 @@
   else document.addEventListener('DOMContentLoaded', startLoaderExit);
 
   const dismissRotateBtn = document.getElementById('dismissRotateBtn');
+  const phoneNoticeBanner = document.getElementById('phoneNoticeBanner');
+  const phoneNoticeDismiss = document.getElementById('phoneNoticeDismiss');
+  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const isPhoneScreen = isTouchDevice && Math.min(window.screen.width || 999, window.screen.height || 999) < 600;
+
+  function updatePhoneNotice() {
+    if (!phoneNoticeBanner || !isPhoneScreen) return;
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('phoneNoticeDismissed') === '1'; } catch (_) {}
+    if (dismissed) {
+      phoneNoticeBanner.classList.remove('open');
+      phoneNoticeBanner.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    const portraitBlocked =
+      window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches &&
+      !document.body.classList.contains('allow-portrait');
+    const shouldShow = !portraitBlocked;
+    phoneNoticeBanner.classList.toggle('open', shouldShow);
+    phoneNoticeBanner.setAttribute('aria-hidden', String(!shouldShow));
+  }
+
   if (dismissRotateBtn) {
     dismissRotateBtn.addEventListener('click', () => {
       document.body.classList.add('allow-portrait');
+      updatePhoneNotice();
     });
+  }
+  if (phoneNoticeDismiss) {
+    phoneNoticeDismiss.addEventListener('click', () => {
+      try { sessionStorage.setItem('phoneNoticeDismissed', '1'); } catch (_) {}
+      updatePhoneNotice();
+    });
+  }
+  if (isPhoneScreen) {
+    setTimeout(updatePhoneNotice, 1300);
   }
 
   // On touch devices in landscape, switch viewport meta to desktop 1280px so
   // mobile browsers render the full PC layout (splitting lines + all HUD parts).
   const viewportMeta = document.querySelector('meta[name="viewport"]');
-  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
   function syncMobileLandscapeViewport() {
     if (!viewportMeta || !isTouchDevice) return;
     const isLandscape = window.matchMedia('(orientation: landscape)').matches;
@@ -38,6 +69,7 @@
       viewportMeta.setAttribute('content', target);
       if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
     }
+    updatePhoneNotice();
   }
   window.addEventListener('orientationchange', () => setTimeout(syncMobileLandscapeViewport, 80));
   window.addEventListener('resize', syncMobileLandscapeViewport);
@@ -184,14 +216,23 @@
     document.addEventListener('mouseleave', () => {
       cursorState.active = false;
       cursorLayer.classList.remove('visible');
-      if (brainHudTag) brainHudTag.classList.remove('visible');
+      clearCursorTooltip();
     });
 
     window.addEventListener('blur', () => {
       cursorState.active = false;
       cursorLayer.classList.remove('visible');
-      if (brainHudTag) brainHudTag.classList.remove('visible');
+      clearCursorTooltip();
     });
+
+    window.addEventListener('click', () => {
+      clearCursorTooltip();
+    }, true);
+  }
+
+  function clearCursorTooltip() {
+    if (brainHudTag) brainHudTag.classList.remove('visible');
+    if (cursorLayer) cursorLayer.classList.remove('is-hovering');
   }
 
   function samplePointerAt(targetTime) {
@@ -775,12 +816,35 @@
   // =========================================================================
   // 5. SEMANTIC CHEMICAL ICONOGRAPHY (Colored dot ONLY for precipitates)
   // =========================================================================
+  const LIGHT_MODE_ACCENT_MAP = {
+    '#e2e8f0': '#334155',
+    '#f8fafc': '#334155',
+    '#e0f2fe': '#334155',
+    '#cbd5e1': '#475569',
+    '#94a3b8': '#475569',
+    '#facc15': '#a16207',
+    '#eab308': '#a16207',
+    '#fbbf24': '#b45309',
+    '#86efac': '#15803d',
+    '#4ade80': '#15803d',
+    '#60a5fa': '#1d4ed8',
+    '#fb7185': '#be123c',
+    '#f472b6': '#be185d',
+    '#d97706': '#b45309'
+  };
+
+  function resolveThemeColor(hex, isLight) {
+    if (!hex) return isLight ? '#334155' : '#e2e8f0';
+    if (!isLight) return hex;
+    return LIGHT_MODE_ACCENT_MAP[hex.toLowerCase()] || hex;
+  }
+
   function renderPhenomIcon(br, size = 18) {
     const c = br.colorHex || '#e2e8f0';
     const isLight = document.body.classList.contains('lights-on');
-    const mutedStroke = isLight ? 'rgba(11, 11, 14, 0.36)' : 'rgba(244, 244, 246, 0.36)';
-    const tubeStroke = isLight ? 'rgba(11, 11, 14, 0.68)' : 'rgba(244, 244, 246, 0.68)';
-    const strokeCol = (isLight && (c === '#e2e8f0' || c === '#f8fafc' || c === '#e0f2fe')) ? '#475569' : c;
+    const mutedStroke = isLight ? 'rgba(11, 11, 14, 0.44)' : 'rgba(244, 244, 246, 0.36)';
+    const tubeStroke = isLight ? 'rgba(11, 11, 14, 0.72)' : 'rgba(244, 244, 246, 0.68)';
+    const strokeCol = resolveThemeColor(c, isLight);
 
     switch (br.obsKind) {
       case 'ppt': {
@@ -810,7 +874,7 @@
         return `
           <span class="phenom-icon" title="Golden spangles">
             <svg width="${size}" height="${size}" viewBox="0 0 18 18" fill="none">
-              <path d="M9 2.2L10.6 7.4L15.8 9L10.6 10.6L9 15.8L7.4 10.6L2.2 9L7.4 7.4L9 2.2Z" fill="${c}" stroke="${isLight ? '#854d0e' : 'none'}" stroke-width="0.6"/>
+              <path d="M9 2.2L10.6 7.4L15.8 9L10.6 10.6L9 15.8L7.4 10.6L2.2 9L7.4 7.4L9 2.2Z" fill="${c}" stroke="${isLight ? '#854d0e' : 'none'}" stroke-width="0.9"/>
             </svg>
           </span>`;
 
@@ -853,7 +917,7 @@
         return `
           <span class="phenom-icon" title="Flame colour">
             <svg width="${size}" height="${size}" viewBox="0 0 18 18" fill="none">
-              <path d="M9.4 2.3C10.4 5.2 13.4 6.8 13.4 10.3C13.4 13 11.5 15 9 15C6.5 15 4.6 13 4.6 10.4C4.6 8.2 6.1 6.6 7.1 5.3C7.4 6.7 8.1 7.3 8.6 7.5C8.1 5.8 8.3 3.8 9.4 2.3Z" fill="${c}" fill-opacity="0.32" stroke="${c}" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M9.4 2.3C10.4 5.2 13.4 6.8 13.4 10.3C13.4 13 11.5 15 9 15C6.5 15 4.6 13 4.6 10.4C4.6 8.2 6.1 6.6 7.1 5.3C7.4 6.7 8.1 7.3 8.6 7.5C8.1 5.8 8.3 3.8 9.4 2.3Z" fill="${strokeCol}" fill-opacity="0.32" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round"/>
             </svg>
           </span>`;
 
@@ -861,7 +925,7 @@
         return `
           <span class="phenom-icon" title="Charred ash">
             <svg width="${size}" height="${size}" viewBox="0 0 18 18" fill="none">
-              <path d="M4.2 11.5L6.5 5.2L10.8 6.4L13.8 4.6L12.6 12.2L8.1 13.8L4.2 11.5Z" fill="${c}" fill-opacity="0.32" stroke="${c}" stroke-width="1.25" stroke-linejoin="round"/>
+              <path d="M4.2 11.5L6.5 5.2L10.8 6.4L13.8 4.6L12.6 12.2L8.1 13.8L4.2 11.5Z" fill="${strokeCol}" fill-opacity="0.32" stroke="${strokeCol}" stroke-width="1.25" stroke-linejoin="round"/>
             </svg>
           </span>`;
 
@@ -898,13 +962,12 @@
     const count = branches.length;
     const w = 54, h = 100, midY = 50;
     const isLight = document.body.classList.contains('lights-on');
-    const negStroke = isLight ? 'rgba(11, 11, 14, 0.22)' : 'rgba(244, 244, 246, 0.20)';
+    const negStroke = isLight ? 'rgba(11, 11, 14, 0.30)' : 'rgba(244, 244, 246, 0.20)';
     const posFallback = isLight ? 'rgba(11, 11, 14, 0.72)' : 'rgba(244, 244, 246, 0.72)';
 
     const strokeFor = (br) => {
       if (!br.isPositive) return negStroke;
-      if (isLight && (br.colorHex === '#e2e8f0' || br.colorHex === '#f8fafc' || br.colorHex === '#e0f2fe')) return '#475569';
-      return br.colorHex || posFallback;
+      return resolveThemeColor(br.colorHex, isLight) || posFallback;
     };
 
     if (count === 1) {
@@ -1099,6 +1162,7 @@
   window.addEventListener('resize', syncThumbs);
 
   function setView(cat, submode = 'scheme') {
+    clearCursorTooltip();
     state.category = cat;
     state.submode = submode;
 
@@ -1119,6 +1183,7 @@
       scrambleElement(hudContextLabel, 'EXAM STUDY ARCHIVE', 320);
       schemeHead.innerHTML = '';
       schemeMap.innerHTML = '';
+      if (inlineSymbolStrip) inlineSymbolStrip.innerHTML = '';
     } else {
       const labelMap = {
         anion: submode === 'confirmatory' ? 'PART II // ANION CONFIRMATORY' : 'PART II // ANION SCHEME',
@@ -1128,7 +1193,7 @@
       };
       scrambleElement(hudContextLabel, labelMap[cat] || 'SALT ANALYSIS', 340);
       renderScheme();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
     requestAnimationFrame(syncThumbs);
   }
@@ -1139,10 +1204,7 @@
   }));
   subBtns.forEach((btn) => btn.addEventListener('click', () => {
     if (!state.category) return;
-    state.submode = btn.dataset.submode;
-    subBtns.forEach((b) => b.classList.toggle('active', b === btn));
-    requestAnimationFrame(syncThumbs);
-    renderScheme();
+    setView(state.category, btn.dataset.submode);
   }));
   backHomeBtn.addEventListener('click', () => setView(null));
 
@@ -1155,6 +1217,7 @@
     else if (h === 'preliminary') setView('preliminary', 'scheme');
     else if (h === 'tips') setView('tips', 'scheme');
     else if (h === 'guide') openSymbolGuide();
+    else if (h === 'about') openAboutSheet();
   }
   window.addEventListener('hashchange', applyHashRoute);
 
@@ -1162,17 +1225,21 @@
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  const CONF_LINK_ARROW_SVG = `<svg class="conf-link-arrow" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2V7.25H9.5M7.25 4.75L9.75 7.25L7.25 9.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
   function buildBranchLaneHtml(br) {
     const posCls = br.isPositive ? 'is-positive' : '';
+    const isLight = document.body.classList.contains('lights-on');
+    const accentHex = resolveThemeColor(br.colorHex, isLight);
     const confBtn = br.isPositive && (br.confirmatoryKey || br.confirmatoryGroup)
-      ? `<button class="conf-link-btn" type="button" data-conf-key="${br.confirmatoryKey || ''}" data-conf-group="${br.confirmatoryGroup || ''}" data-hud-tag="PEEK TEST">↳ CONFIRMATORY</button>`
+      ? `<button class="conf-link-btn" type="button" data-conf-key="${br.confirmatoryKey || ''}" data-conf-group="${br.confirmatoryGroup || ''}" data-hud-tag="PEEK TEST">${CONF_LINK_ARROW_SVG}<span>CONFIRMATORY</span></button>`
       : '';
     const ionTag = br.ionSymbol ? `<span class="ion-tag">${esc(br.ionSymbol)}</span>` : '';
     const norm = (s) => String(s || '').toLowerCase().replace(/^(a|an)\s+/g, '').replace(/\s+is\s+(formed|produced)\.?$/g, '').replace(/\.$/, '').trim();
     const showExact = Boolean(br.observation && norm(br.observation) !== norm(br.shortObs));
 
     return `
-      <div class="branch-lane ${posCls}" style="--phenom-color:${br.colorHex};">
+      <div class="branch-lane ${posCls}" style="--phenom-color:${br.colorHex};--phenom-accent:${accentHex};">
         <div class="obs-cell">
           ${renderPhenomIcon(br)}
           <div class="obs-copy">
@@ -1525,8 +1592,23 @@
   document.getElementById('presetLiquidOil').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.oil); syncFluidPanelUI(); });
   document.getElementById('presetResetFluid').addEventListener('click', () => { Object.assign(FLUID_CFG, FLUID_PRESETS.reset); syncFluidPanelUI(); });
 
-  fluidPanelBtn.addEventListener('click', () => fluidPanel.classList.toggle('open'));
-  fluidPanelClose.addEventListener('click', () => fluidPanel.classList.remove('open'));
+  function setFluidPanelOpen(isOpen) {
+    fluidPanel.classList.toggle('open', isOpen);
+    fluidPanelBtn.classList.toggle('active', isOpen);
+    fluidPanelBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  fluidPanelBtn.setAttribute('aria-expanded', 'false');
+  fluidPanelBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setFluidPanelOpen(!fluidPanel.classList.contains('open'));
+  });
+  fluidPanelClose.addEventListener('click', () => setFluidPanelOpen(false));
+  document.addEventListener('click', (e) => {
+    if (!fluidPanel.classList.contains('open')) return;
+    if (fluidPanel.contains(e.target) || fluidPanelBtn.contains(e.target)) return;
+    setFluidPanelOpen(false);
+  });
 
   // =========================================================================
   // 8. CONFIRMATORY OVERLAY SHEET
@@ -1539,6 +1621,7 @@
   const closeSheetBtn = document.getElementById('closeSheetBtn');
 
   function openAnionSheet(key) {
+    clearCursorTooltip();
     const item = DATA.anion.confirmatory.find((c) => c.key === key);
     if (!item) return;
     scrambleElement(sheetKicker, `ANION CONFIRMATORY // ${item.ionSymbol}`, 320);
@@ -1560,6 +1643,7 @@
   }
 
   function openCationSheet(groupKey) {
+    clearCursorTooltip();
     const grp = DATA.cation.groups.find((g) => g.key === groupKey);
     if (!grp) return;
     scrambleElement(sheetKicker, `CATION GROUP ANALYSIS // ${grp.ionSymbol}`, 320);
@@ -1577,6 +1661,7 @@
   }
 
   function closeSheet() {
+    clearCursorTooltip();
     sheetBackdrop.classList.remove('open');
     sheetBackdrop.setAttribute('aria-hidden', 'true');
   }
@@ -1585,9 +1670,10 @@
   sheetBackdrop.addEventListener('click', (e) => { if (e.target === sheetBackdrop) closeSheet(); });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (guideBackdrop && guideBackdrop.classList.contains('open')) closeSymbolGuide();
+      if (aboutBackdrop && aboutBackdrop.classList.contains('open')) closeAboutSheet();
+      else if (guideBackdrop && guideBackdrop.classList.contains('open')) closeSymbolGuide();
       else if (sheetBackdrop.classList.contains('open')) closeSheet();
-      else if (fluidPanel.classList.contains('open')) fluidPanel.classList.remove('open');
+      else if (fluidPanel.classList.contains('open')) setFluidPanelOpen(false);
     }
   });
 
@@ -1732,6 +1818,7 @@
   }
 
   function openSymbolGuide() {
+    clearCursorTooltip();
     renderSymbolGuideBody();
     const kickerEl = document.getElementById('guideKicker');
     scrambleElement(kickerEl, 'VISUAL DOCUMENTATION // SYMBOL KEY', 320);
@@ -1740,6 +1827,7 @@
   }
 
   function closeSymbolGuide() {
+    clearCursorTooltip();
     guideBackdrop.classList.remove('open');
     guideBackdrop.setAttribute('aria-hidden', 'true');
   }
@@ -1747,6 +1835,51 @@
   if (symbolGuideBtn) symbolGuideBtn.addEventListener('click', openSymbolGuide);
   if (closeGuideBtn) closeGuideBtn.addEventListener('click', closeSymbolGuide);
   if (guideBackdrop) guideBackdrop.addEventListener('click', (e) => { if (e.target === guideBackdrop) closeSymbolGuide(); });
+
+  // =========================================================================
+  // 8C. ABOUT CREATOR & BUY ME A TEA SHEET
+  // =========================================================================
+  const aboutBackdrop = document.getElementById('aboutCreatorBackdrop');
+  const aboutCreatorBtn = document.getElementById('aboutCreatorBtn');
+  const closeAboutBtn = document.getElementById('closeAboutBtn');
+  const copyUpiBtn = document.getElementById('copyUpiBtn');
+  const upiIdText = document.getElementById('upiIdText');
+
+  function openAboutSheet() {
+    clearCursorTooltip();
+    const kickerEl = document.getElementById('aboutKicker');
+    scrambleElement(kickerEl, 'ABOUT CREATOR // ZERO ADS', 320);
+    if (aboutBackdrop) {
+      aboutBackdrop.classList.add('open');
+      aboutBackdrop.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeAboutSheet() {
+    clearCursorTooltip();
+    if (aboutBackdrop) {
+      aboutBackdrop.classList.remove('open');
+      aboutBackdrop.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  if (aboutCreatorBtn) aboutCreatorBtn.addEventListener('click', openAboutSheet);
+  if (closeAboutBtn) closeAboutBtn.addEventListener('click', closeAboutSheet);
+  if (aboutBackdrop) aboutBackdrop.addEventListener('click', (e) => { if (e.target === aboutBackdrop) closeAboutSheet(); });
+  if (copyUpiBtn && upiIdText) {
+    copyUpiBtn.addEventListener('click', async () => {
+      const upi = upiIdText.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(upi);
+        }
+        copyUpiBtn.textContent = 'COPIED ✓';
+        setTimeout(() => { copyUpiBtn.textContent = 'COPY UPI'; }, 1800);
+      } catch (_) {
+        copyUpiBtn.textContent = upi;
+      }
+    });
+  }
 
   applyHashRoute();
   sheetFullTabBtn.addEventListener('click', () => {
