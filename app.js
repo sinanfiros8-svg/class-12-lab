@@ -34,6 +34,25 @@
     return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   }
 
+  const viewportMeta = document.querySelector('meta[name="viewport"]');
+  function syncMobileLandscapeViewport() {
+    if (isPhoneScreen) {
+      document.body.classList.toggle('phone-fullscreen', isFullscreenActive());
+    }
+    if (!viewportMeta || !isTouchDevice) {
+      updatePhoneNotice();
+      return;
+    }
+    const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+    const useDesktopWidth = isLandscape && !isFullscreenActive();
+    const target = useDesktopWidth ? 'width=1280' : 'width=device-width, initial-scale=1.0';
+    if (viewportMeta.getAttribute('content') !== target) {
+      viewportMeta.setAttribute('content', target);
+      if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
+    }
+    updatePhoneNotice();
+  }
+
   function syncFullscreenUI() {
     const active = isFullscreenActive();
     if (fullscreenBtn) {
@@ -50,7 +69,8 @@
         phoneNoticeText.innerHTML = 'Best viewed on a <strong>laptop or tablet</strong> for full flowcharts &amp; spacing.';
       }
     }
-    updatePhoneNotice();
+    syncMobileLandscapeViewport();
+    if (typeof syncThumbs === 'function') requestAnimationFrame(syncThumbs);
   }
 
   function toggleFullscreen() {
@@ -108,32 +128,18 @@
   if (fullscreenBtn) {
     fullscreenBtn.addEventListener('click', toggleFullscreen);
   }
-  document.addEventListener('fullscreenchange', () => {
+  function onFullscreenChanged() {
     syncFullscreenUI();
-    if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
-  });
-  document.addEventListener('webkitfullscreenchange', () => {
-    syncFullscreenUI();
-    if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
-  });
+    setTimeout(syncFullscreenUI, 120);
+    if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 140);
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChanged);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChanged);
   syncFullscreenUI();
   if (isPhoneScreen) {
     setTimeout(updatePhoneNotice, 1300);
   }
 
-  // On touch devices in landscape, switch viewport meta to desktop 1280px so
-  // mobile browsers render the full PC layout (splitting lines + all HUD parts).
-  const viewportMeta = document.querySelector('meta[name="viewport"]');
-  function syncMobileLandscapeViewport() {
-    if (!viewportMeta || !isTouchDevice) return;
-    const isLandscape = window.matchMedia('(orientation: landscape)').matches;
-    const target = isLandscape ? 'width=1280' : 'width=device-width, initial-scale=1.0';
-    if (viewportMeta.getAttribute('content') !== target) {
-      viewportMeta.setAttribute('content', target);
-      if (typeof resizeCanvases === 'function') setTimeout(resizeCanvases, 60);
-    }
-    updatePhoneNotice();
-  }
   window.addEventListener('orientationchange', () => setTimeout(syncMobileLandscapeViewport, 80));
   window.addEventListener('resize', syncMobileLandscapeViewport);
   syncMobileLandscapeViewport();
